@@ -9,6 +9,7 @@ from .appetite import declined_reasons, referral_reasons
 from .errors import StateError
 from .models import Quote, QuoteStatus, Risk
 from .rating import rate
+from .referral_text import GENERIC_SENTENCE, build_sentences
 from .repository import InMemoryQuoteRepository
 
 Clock = Callable[[], datetime]
@@ -57,3 +58,15 @@ class QuoteService:
 
     def get(self, quote_id: str) -> Quote:
         return self.repo.get(quote_id)
+
+    def underwriter_detail(self, quote: Quote) -> list[str] | None:
+        """Read-only. Plain-English referral sentences, or None unless the quote is REFERRED and the flag is on.
+
+        Never raises: any failure falls back to the generic sentence.
+        """
+        if quote.status != QuoteStatus.REFERRED or not settings.FF_UNDERWRITER_DETAIL:
+            return None
+        try:
+            return build_sentences(quote.risk, quote.referral_reasons, quote.quote_id)
+        except Exception:  # noqa: BLE001 - the explanation must never fail the quote response
+            return [GENERIC_SENTENCE for _ in (quote.referral_reasons or [None])]

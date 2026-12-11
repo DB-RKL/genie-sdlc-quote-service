@@ -18,3 +18,6 @@ INDUSTRY_FACTORS = {"technology": Decimal("1.10"), "professional_services": Deci
 DECLINED_INDUSTRIES = {"gambling", "crypto_exchange"}
 REFER_REVENUE_ABOVE = Decimal("50000000")
 REFER_LIMIT_ABOVE = Decimal("2000000")
+
+# Feature flag ff_underwriter_detail: OFF by default (PROD). When off, the field is omitted.
+FF_UNDERWRITER_DETAIL = False
