@@ -9,8 +9,8 @@ from .models import Cover, Risk
 from .service import QuoteService
 
 
-def _quote_json(q) -> dict[str, Any]:
-    return {
+def _quote_json(q, service: QuoteService) -> dict[str, Any]:
+    body = {
         "quote_id": q.quote_id,
         "status": q.status.value,
         "premium": str(q.premium.amount) if q.premium else None,
@@ -19,6 +19,10 @@ def _quote_json(q) -> dict[str, Any]:
         "referral_reasons": list(q.referral_reasons),
         "expires_at": q.expires_at.isoformat(),
     }
+    detail = service.underwriter_detail(q)
+    if detail is not None:
+        body["underwriter_detail"] = detail
+    return body
 
 
 def _status_for(err: DomainError) -> int:
@@ -45,11 +49,11 @@ def handle(service: QuoteService, method: str, path: str, body: dict | None = No
     parts = [p for p in path.strip("/").split("/") if p]
     try:
         if method == "POST" and parts == ["v1", "quotes"]:
-            return 201, _quote_json(service.create_quote(body.get("broker_id", ""), _risk(body)))
+            return 201, _quote_json(service.create_quote(body.get("broker_id", ""), _risk(body)), service)
         if method == "GET" and len(parts) == 3 and parts[:2] == ["v1", "quotes"]:
-            return 200, _quote_json(service.get(parts[2]))
+            return 200, _quote_json(service.get(parts[2]), service)
         if method == "POST" and len(parts) == 4 and parts[:2] == ["v1", "quotes"] and parts[3] == "bind":
-            return 200, _quote_json(service.bind(parts[2]))
+            return 200, _quote_json(service.bind(parts[2]), service)
         return 404, {"error": "route_not_found"}
     except DomainError as err:
         return _status_for(err), {"error": err.code, "message": err.message}
