@@ -5,8 +5,15 @@ from decimal import Decimal, InvalidOperation
 from typing import Any
 
 from .errors import DomainError, NotFoundError, StateError, ValidationError
-from .models import Cover, Risk
+from .models import Cover, QuoteStatus, Risk
 from .service import QuoteService
+
+
+def _decline_reason(q) -> dict[str, str] | None:
+    """Broker-facing decline message only; never a raw or internal reason code."""
+    if q.status == QuoteStatus.DECLINED and q.broker_decline_message:
+        return {"message": q.broker_decline_message}
+    return None
 
 
 def _quote_json(q) -> dict[str, Any]:
@@ -17,6 +24,7 @@ def _quote_json(q) -> dict[str, Any]:
         "currency": q.premium.currency if q.premium else None,
         "rating_table_version": q.rating_table_version,
         "referral_reasons": list(q.referral_reasons),
+        "decline_reason": _decline_reason(q),
         "expires_at": q.expires_at.isoformat(),
     }
 

@@ -43,3 +43,6 @@ class Quote:
     status: QuoteStatus = QuoteStatus.QUOTED
     referral_reasons: list[str] = field(default_factory=list)
     history: list[tuple[datetime, str]] = field(default_factory=list)
+    # Internal decline reason codes and the broker-facing sentence, fixed at decision time (DEMO-5).
+    decline_reasons: list[str] = field(default_factory=list)
+    broker_decline_message: str | None = None

@@ -18,3 +18,16 @@ INDUSTRY_FACTORS = {"technology": Decimal("1.10"), "professional_services": Deci
 DECLINED_INDUSTRIES = {"gambling", "crypto_exchange"}
 REFER_REVENUE_ABOVE = Decimal("50000000")
 REFER_LIMIT_ABOVE = Decimal("2000000")
+
+# Broker-facing decline reasons (DEMO-5).
+# Feature flag ff_broker_decline_reason, default OFF in PROD (ARCH-1.6).
+FF_BROKER_DECLINE_REASON = False
+# One plain-English line per broker-safe decline code, no numbers.
+# DRAFT wording: pending approval by the head of broker support.
+BROKER_DECLINE_MESSAGES: dict[str, str] = {
+    "industry_out_of_appetite": "This type of business is outside our current underwriting appetite.",
+}
+# Decline codes that must never be shown to brokers (internal screening or sanctions).
+BROKER_INTERNAL_DECLINE_CODES: frozenset[str] = frozenset()
+# Shown when a reason is internal-only or has no configured message.
+BROKER_GENERIC_DECLINE_MESSAGE = "We are unable to offer terms for this risk"
